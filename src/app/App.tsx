@@ -13,6 +13,8 @@ import { StatusStrip } from '../components/Status/StatusStrip'
 import { FileActions } from '../components/Status/FileActions'
 import { GoldenRoom } from '../components/Golden/GoldenRoom'
 import { openRoom, useRoom } from '../golden/room'
+import { LifeRoom } from '../components/Life/LifeRoom'
+import { openLifeRoom, useLifeRoom } from '../life/room'
 
 export function App() {
   const scientific = useLab((s) => s.scientific)
@@ -24,6 +26,7 @@ export function App() {
   const film = useLab((s) => s.film)
   const filmInfo = useLab((s) => s.filmInfo)
   const room = useRoom((s) => s.open)
+  const lifeRoom = useLifeRoom((s) => s.open)
   const close = () => useLab.setState({ sheet: null })
   return (
     <div
@@ -46,6 +49,13 @@ export function App() {
         </button>
         <button className="room-open" onClick={openRoom} title="Golden ratio and π, side by side">
           φ と π の部屋
+        </button>
+        <button
+          className="room-open"
+          onClick={openLifeRoom}
+          title="Circular DNA, supercoiling and the heart's vortex ring"
+        >
+          DNA と心臓の部屋
         </button>
         <CompareToggle />
         <FileActions />
@@ -96,6 +106,7 @@ export function App() {
         {error && <div className="error">Error: {error}</div>}
       </footer>
       {room && <GoldenRoom />}
+      {lifeRoom && <LifeRoom />}
     </div>
   )
 }

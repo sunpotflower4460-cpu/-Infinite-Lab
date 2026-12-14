@@ -33,7 +33,7 @@ const C_FRAC = '#8a93ad'
  * One topic: the one-line gist first (enough to follow the whole room), then what to look at
  * in the picture, then the explanation. Detailed numbers go into a collapsed "くわしく".
  */
-function Section({
+export function Section({
   id,
   n,
   title,
@@ -77,7 +77,7 @@ function Section({
   )
 }
 
-const Tag = ({ kind }: { kind: '測定' | '文献' }) => (
+export const Tag = ({ kind }: { kind: '測定' | '文献' }) => (
   <span
     className={`room-tag room-tag-${kind}`}
     title={kind === '測定' ? 'このページでその場で計算した値' : '数学の文献にある値'}
@@ -86,7 +86,7 @@ const Tag = ({ kind }: { kind: '測定' | '文献' }) => (
   </span>
 )
 
-function More({ children, label = 'くわしい数字を見る' }: { children: ReactNode; label?: string }) {
+export function More({ children, label = 'くわしい数字を見る' }: { children: ReactNode; label?: string }) {
   return (
     <details className="room-more">
       <summary>{label}</summary>

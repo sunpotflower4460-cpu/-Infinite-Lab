@@ -1822,3 +1822,20 @@ input:not([type]) {
   min-height: 1.4em;
   color: #b4bfce;
 }
+.life-view {
+  width: 100%;
+  background: #04050a;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  overflow: hidden;
+  cursor: grab;
+}
+.life-controls {
+  display: grid;
+  gap: 8px;
+  margin-top: 8px;
+}
+.life-controls .room-buttons button[aria-pressed='true'] {
+  border-color: var(--accent);
+  color: var(--accent);
+}
