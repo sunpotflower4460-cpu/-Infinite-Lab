@@ -20,6 +20,7 @@ test('Sync: a template locks onto 7/2, the K lever recomputes to the same step',
   await go(page, 20_000)
   await expect(page.getByTestId('sync-reading')).toContainText('= 7/2')
   await expect(page.getByTestId('sync-reading')).toContainText('揃った：2 周ごとに同じ道に戻る')
+  await expect(page.getByTestId('strobe-chart').locator('circle')).toHaveCount(159)
 
   // lever to 0: the same step is recomputed without coupling, and the path no longer closes
   const lever = page.getByLabel('結合 K', { exact: true })

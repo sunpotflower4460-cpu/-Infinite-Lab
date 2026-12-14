@@ -109,6 +109,8 @@ export const RETURN_EPS = 1e-9
 const RATIO_WINDOW = 200
 /** The "nearest return" readout looks at q ≤ NEAR_Q only (short, visible periods). */
 export const NEAR_Q = 12
+/** Laps kept for the strobe chart. */
+export const HISTORY = 1000
 /** Weight of the newest lap in the running mean of the per-q mismatch. */
 const DRIFT_ALPHA = 1 / 16
 
@@ -127,6 +129,9 @@ export interface SyncMeterState {
   /** sin ψ of the last RATIO_WINDOW laps, for the measured speed ratio. */
   sins: number[]
   sinSum: number
+  /** Arm-2 angle (degrees, 0–360) at the last HISTORY laps, for the strobe chart; hist[0] is lap histStart. */
+  hist: number[]
+  histStart: number
 }
 
 export function newMeter(): SyncMeterState {
@@ -137,6 +142,8 @@ export function newMeter(): SyncMeterState {
     drift: new Array<number>(MAX_Q + 1).fill(Number.POSITIVE_INFINITY),
     sins: [],
     sinSum: 0,
+    hist: [],
+    histStart: 1,
   }
 }
 
@@ -162,6 +169,11 @@ export function recordLap(m: SyncMeterState, psi: number, sinPsi: number): void 
   }
   m.ring[m.laps % MAX_Q] = phase
   m.laps++
+  m.hist.push((phase * 180) / Math.PI)
+  if (m.hist.length > HISTORY) {
+    m.hist.shift()
+    m.histStart++
+  }
   m.sins.push(sinPsi)
   m.sinSum += sinPsi
   if (m.sins.length > RATIO_WINDOW) m.sinSum -= m.sins.shift()!
@@ -283,7 +295,9 @@ class TorusSync implements GeometryExperiment<SyncState> {
             point(env.x!, env.y!, env.z!),
           ]
         : undefined
-    return { instructions: [point(env.x!, env.y!, env.z!)], env, overlay }
+    const m = this.state.meter
+    const series = trace ? { start: m.histStart, values: m.hist.slice() } : undefined
+    return { instructions: [point(env.x!, env.y!, env.z!)], env, overlay, series }
   }
 
   snapshot(): SyncState {

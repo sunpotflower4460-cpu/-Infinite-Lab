@@ -1794,3 +1794,31 @@ input:not([type]) {
   cursor: pointer;
   color: var(--muted);
 }
+.strobe-chart {
+  margin: 6px 0 0;
+  max-width: 360px;
+}
+.strobe-chart figcaption {
+  color: #dce2eb;
+  margin-bottom: 2px;
+}
+.strobe-chart svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0b0f17;
+  border-radius: 6px;
+  cursor: crosshair;
+}
+.strobe-grid {
+  stroke: #232b38;
+  stroke-width: 1;
+}
+.strobe-axis {
+  fill: #8f9bad;
+  font-size: 9px;
+}
+.strobe-readout {
+  min-height: 1.4em;
+  color: #b4bfce;
+}

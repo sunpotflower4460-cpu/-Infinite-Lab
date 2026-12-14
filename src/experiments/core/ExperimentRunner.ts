@@ -102,9 +102,9 @@ export class ExperimentRunner {
       const n = this.step + 1
       const ctx = this.context(n)
       const evaluations: FormulaEvaluation[] | undefined = traceLast && n === target ? [] : undefined
-      const { instructions, env, overlay } = this.experiment.step(ctx, evaluations)
+      const { instructions, env, overlay, series } = this.experiment.step(ctx, evaluations)
       if (out) for (const g of instructions) out.push(n, g)
-      if (evaluations) this.lastTrace = this.buildTrace(ctx, evaluations, env, instructions, overlay)
+      if (evaluations) this.lastTrace = this.buildTrace(ctx, evaluations, env, instructions, overlay, series)
       this.step = n
       if (n % CHECKPOINT_INTERVAL === 0) this.checkpoints.set(n, this.experiment.snapshot())
     }
@@ -126,8 +126,8 @@ export class ExperimentRunner {
     for (let n = base + 1; n < step; n++) shadow.step(this.context(n))
     const evaluations: FormulaEvaluation[] = []
     const ctx = this.context(step)
-    const { instructions, env, overlay } = shadow.step(ctx, evaluations)
-    return this.buildTrace(ctx, evaluations, env, instructions, overlay)
+    const { instructions, env, overlay, series } = shadow.step(ctx, evaluations)
+    return this.buildTrace(ctx, evaluations, env, instructions, overlay, series)
   }
 
   private buildTrace(
@@ -136,6 +136,7 @@ export class ExperimentRunner {
     env: StepTrace['env'],
     instructions: StepTrace['instructions'],
     overlay?: StepTrace['overlay'],
+    series?: StepTrace['series'],
   ): StepTrace {
     return {
       step: ctx.index,
@@ -149,6 +150,7 @@ export class ExperimentRunner {
       env: { ...env },
       instructions,
       ...(overlay ? { overlay } : {}),
+      ...(series ? { series } : {}),
     }
   }
 

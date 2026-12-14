@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from 'zustand'
 import type { LabController } from '../../app/LabController'
 import { SYNC_ID } from '../../experiments/two-arm-3d/sync'
+import type { StepSeries } from '../../experiments/core/types'
 import { PRESETS } from '../../lab/presets'
 import { CONSTANTS } from '../../math/constants'
 
@@ -27,6 +28,7 @@ export function SyncPanel({ controller, disabled }: { controller: LabController;
   const params = useStore(controller.store, (s) => s.params)
   const constantId = useStore(controller.store, (s) => s.constantId)
   const env = useStore(controller.store, (s) => (s.inspected ?? s.currentTrace)?.env)
+  const series = useStore(controller.store, (s) => (s.inspected ?? s.currentTrace)?.series)
   const K = Number(params.K)
   const detune = Number(params.detune)
   const [draftK, setDraftK] = useState<number | null>(null)
@@ -99,6 +101,7 @@ export function SyncPanel({ controller, disabled }: { controller: LabController;
         {K}
       </div>
       <SyncReading env={env} />
+      <StrobeChart series={series} />
       <details className="muted small">
         <summary>このレバーの意味</summary>
         腕1が一周するたびに、腕2を −K·sin θ₂
@@ -137,5 +140,74 @@ function SyncReading({ env }: { env: Record<string, number> | undefined }) {
         </div>
       )}
     </div>
+  )
+}
+
+const W = 320,
+  H = 128,
+  PAD = { left: 30, right: 8, top: 8, bottom: 18 }
+const DOT = '#6d8ff0'
+
+/**
+ * Strobe chart: the arm-2 angle each time arm 1 passes 0, lap by lap (the last laps kept by the
+ * meter). Even drift draws slanted stripes; lingering near a loop draws flat stretches with
+ * quick jumps; a closed loop draws q horizontal lines; chaos scatters.
+ */
+export function StrobeChart({ series }: { series: StepSeries | undefined }) {
+  const [hover, setHover] = useState<number | null>(null)
+  if (!series || series.values.length === 0) return null
+  const { start, values } = series
+  const n = values.length
+  const plotW = W - PAD.left - PAD.right,
+    plotH = H - PAD.top - PAD.bottom
+  const x = (i: number) => PAD.left + (n === 1 ? plotW / 2 : (i / (n - 1)) * plotW)
+  const y = (deg: number) => PAD.top + (1 - deg / 360) * plotH
+  const r = n > 300 ? 1.2 : n > 80 ? 1.8 : 2.6
+  const end = start + n - 1
+  const h = hover === null ? null : Math.min(n - 1, Math.max(0, hover))
+  return (
+    <figure className="strobe-chart" data-testid="strobe-chart">
+      <figcaption>一周ごとの腕2の角度（腕1が 0° を通る瞬間）</figcaption>
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        role="img"
+        aria-label={`${start}〜${end} 周目の、腕1が 0° を通る瞬間の腕2の角度（0〜360°）`}
+        onMouseMove={(e) => {
+          const box = e.currentTarget.getBoundingClientRect()
+          const px = ((e.clientX - box.left) / box.width) * W
+          setHover(Math.round(((px - PAD.left) / plotW) * (n - 1)))
+        }}
+        onMouseLeave={() => setHover(null)}
+      >
+        {[0, 180, 360].map((d) => (
+          <g key={d}>
+            <line x1={PAD.left} x2={W - PAD.right} y1={y(d)} y2={y(d)} className="strobe-grid" />
+            <text x={PAD.left - 4} y={y(d) + 3} textAnchor="end" className="strobe-axis">
+              {d}°
+            </text>
+          </g>
+        ))}
+        <text x={PAD.left} y={H - 4} className="strobe-axis">
+          {start} 周
+        </text>
+        <text x={W - PAD.right} y={H - 4} textAnchor="end" className="strobe-axis">
+          {end} 周
+        </text>
+        {values.map((d, i) => (
+          <circle key={i} cx={x(i)} cy={y(d)} r={r} fill={DOT} />
+        ))}
+        {h !== null && (
+          <circle cx={x(h)} cy={y(values[h]!)} r={4} fill={DOT} stroke="#0b0f17" strokeWidth={2} />
+        )}
+      </svg>
+      <div className="strobe-readout mono" aria-live="polite">
+        {h !== null ? `${start + h} 周目：${values[h]!.toFixed(1)}°` : '点にマウスを重ねると値が出ます'}
+      </div>
+      <details className="muted small">
+        <summary>グラフの読み方</summary>
+        斜めの縞が等間隔に並ぶ＝一定の速さでずれ続ける（結合なし）。平らな所と急な所がくり返す＝揃いかけて留まり、ときどき一気に外れる（位相スリップ）。横線が
+        q 本＝q 周ごとに同じ道に戻る（揃った）。ばらばら＝カオス。直近 1,000 周まで表示します。
+      </details>
+    </figure>
   )
 }

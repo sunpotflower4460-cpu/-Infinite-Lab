@@ -130,3 +130,38 @@ describe('every Sync template does what its description says', () => {
       if (want.p !== undefined) expect(env.sync_p).toBe(want.p)
     }, 30_000)
 })
+
+describe('strobe chart series', () => {
+  const seriesOf = (constant: string, params: Record<string, number>, steps: number) => {
+    const r = makeRunner(SYNC, 100_000, params, 'integer', constant)
+    r.advance(steps, undefined, true)
+    return r.lastTrace!.series!
+  }
+
+  it('without coupling, π drifts by exactly 360°·(π − 3) per lap', () => {
+    const s = seriesOf('pi', { K: 0 }, 20_000)
+    expect(s.start).toBe(1)
+    for (let i = 1; i < s.values.length; i++) {
+      const step = (s.values[i]! - s.values[i - 1]! + 360) % 360
+      expect(step).toBeCloseTo(360 * (Math.PI - 3), 6)
+    }
+  })
+
+  it('a closed loop shows q values only; the series keeps the last 1,000 laps', () => {
+    const s = seriesOf('frac-22-7', { K: 0, dt: 0.2 }, 100_000)
+    expect(s.values).toHaveLength(1000)
+    expect(s.start + s.values.length - 1).toBe(finalEnv('frac-22-7', { K: 0, dt: 0.2 }).sync_laps)
+    // count clusters of angles that agree within 1e-6° (on the circle)
+    const sorted = [...s.values].sort((a, b) => a - b)
+    let clusters = 1
+    for (let i = 1; i < sorted.length; i++) if (sorted[i]! - sorted[i - 1]! > 1e-6) clusters++
+    if (sorted.length > 1 && 360 - sorted.at(-1)! + sorted[0]! <= 1e-6) clusters--
+    expect(clusters).toBe(7)
+  })
+
+  it('is part of the replayable state: inspecting a step gives the same series', () => {
+    const r = makeRunner(SYNC, 100_000, { K: 0.88 }, 'integer', 'pi')
+    r.advance(12_345, undefined, true)
+    expect(r.inspect(12_345).series).toEqual(r.lastTrace!.series)
+  })
+})

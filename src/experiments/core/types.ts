@@ -53,8 +53,17 @@ export interface ConstantHandle {
   pi: BinaryConstant
 }
 
+/** Per-lap (or per-event) samples an experiment can attach to an explained step for a chart. */
+export interface StepSeries {
+  /** Index (e.g. lap number, 1-based) of values[0]. */
+  start: number
+  values: number[]
+}
+
 export interface StepResult {
   instructions: GeometryInstruction[]
+  /** Optional recent samples for a chart; only filled when the step is explained (traced). */
+  series?: StepSeries
   /** Transient helpers shown only with the current / inspected step (e.g. rotating arms); never stored. */
   overlay?: GeometryInstruction[]
   /** Values after this step (inputs, parameters and every formula target). */
@@ -118,6 +127,7 @@ export interface StepTrace {
   env: Env
   instructions: GeometryInstruction[]
   overlay?: GeometryInstruction[]
+  series?: StepSeries
 }
 
 export function defaultParams(defs: ParameterDef[]): ParamValues {
