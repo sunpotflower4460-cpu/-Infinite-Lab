@@ -1761,3 +1761,36 @@ input:not([type]) {
 .third-rule {
   color: #d3bfea;
 }
+.sync-panel {
+  margin-top: 4px;
+  font-size: 11px;
+  color: #dce2eb;
+}
+.sync-panel fieldset {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 4px;
+}
+.sync-panel label {
+  display: grid;
+  grid-template-columns: 9.5em 1fr 3.5em;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.sync-panel input[type='range'] {
+  width: 100%;
+  accent-color: #e6be79;
+}
+.sync-panel select {
+  min-height: 32px;
+  font-size: 11px;
+  grid-column: 2 / 4;
+}
+.sync-locked {
+  color: #e6be79;
+}
+.sync-panel details summary {
+  cursor: pointer;
+  color: var(--muted);
+}

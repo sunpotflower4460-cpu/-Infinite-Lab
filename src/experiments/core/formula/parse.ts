@@ -14,7 +14,7 @@ import type { Expr, FnName } from './ast'
  *   unary   := ('−' | '-') unary | primary          // "-5" directly before a number = literal
  *   primary := number [name | 'π']                   // "2π", "3n": number immediately followed
  *            | name | 'π' | 'pi' | fn '(' expr ')' | '(' expr ')'
- *   fn      := 'sin' | 'cos' | 'abs' | 'sqrt'
+ *   fn      := 'sin' | 'cos' | 'abs' | 'sqrt' | 'floor'
  *
  * Exact reductions (evaluated in BigInt, see math/exactReduce.ts):
  *
@@ -52,7 +52,7 @@ export interface ParseOptions {
   maxLength?: number
 }
 
-export const FUNCTIONS: readonly FnName[] = ['sin', 'cos', 'abs', 'sqrt']
+export const FUNCTIONS: readonly FnName[] = ['sin', 'cos', 'abs', 'sqrt', 'floor']
 export const MAX_SOURCE_LENGTH = 400
 const MAX_DEPTH = 64
 const CONSTANT_MARK = '\u0000C'

@@ -2,6 +2,8 @@ import { useEffect, useRef } from 'react'
 import { useStore } from 'zustand'
 import type { LabController } from '../../app/LabController'
 import { TorusReadout } from './TorusReadout'
+import { SyncPanel } from './SyncPanel'
+import { SYNC_ID } from '../../experiments/two-arm-3d/sync'
 import { TWO_ARM_VIEWS } from '../../experiments/two-arm-3d'
 import {
   overlayRule,
@@ -317,6 +319,9 @@ export function ObservationControls({
         {overlayRule(p.mode)}
       </div>
       {id === 'two-arm-torus' && <TorusReadout controller={controller} />}
+      {id === SYNC_ID && (
+        <SyncPanel controller={controller} disabled={video === 'recording' || switching !== null} />
+      )}
       {third && (
         <div className="observation-rule third-rule" data-testid="third-rule">
           {thirdRule(p)} 濃さ {Math.round(p.thirdOpacity * 100)}%

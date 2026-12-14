@@ -24,8 +24,8 @@ export type Expr =
   | { kind: 'modTau'; factors: Expr[]; withConstant: boolean; /** C² instead of C */ squared?: boolean }
 
 export type BinOp = '+' | '-' | '*' | '/' | 'mod'
-/** sin/cos via detmath; abs and sqrt are exact / correctly rounded in IEEE-754 (deterministic). */
-export type FnName = 'sin' | 'cos' | 'abs' | 'sqrt'
+/** sin/cos via detmath; abs, sqrt and floor are exact / correctly rounded in IEEE-754 (deterministic). */
+export type FnName = 'sin' | 'cos' | 'abs' | 'sqrt' | 'floor'
 
 /** One assignment `target = expr`, evaluated in order within a FormulaSet. */
 export interface Formula {
@@ -60,6 +60,7 @@ export const modTau = (factors: Expr[], withConstant = false, squared = false): 
     : { kind: 'modTau', factors, withConstant }
 export const halfDifference = (n: Expr, dt: Expr): Expr => ({ kind: 'halfDifference', n, dt })
 export const sqrt = (arg: Expr): Expr => ({ kind: 'call', fn: 'sqrt', arg })
+export const floor = (arg: Expr): Expr => ({ kind: 'call', fn: 'floor', arg })
 export const assign = (target: string, expr: Expr, note?: string): Formula => ({ target, expr, note })
 
 /** All variable names referenced by an expression. */

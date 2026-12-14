@@ -68,6 +68,8 @@ export function evaluate(e: Expr, env: Env, ctx: EvalContext = {}): number {
           return Math.abs(a)
         case 'sqrt':
           return Math.sqrt(a) // correctly rounded (IEEE-754), identical on every engine
+        case 'floor':
+          return Math.floor(a) // exact
       }
       throw new Error(`unknown function ${String(e.fn)}`)
     }

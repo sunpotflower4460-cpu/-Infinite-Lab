@@ -15,6 +15,7 @@ import {
   num,
   type FormulaSet,
 } from '../core/formula'
+import { twoArmTorusSync } from './sync'
 import type {
   ExperimentDefinition,
   GeometryExperiment,
@@ -332,6 +333,9 @@ export const TWO_ARM_VIEWS = [
   { id: 'two-arm', label: '2D' },
   { id: twoArmSphereLift.id, label: 'Sphere' },
   { id: twoArmTorus.id, label: 'Torus' },
+  { id: twoArmTorusSync.id, label: 'Sync' },
   { id: 'two-arm-ball', label: 'Ball' },
   { id: twoArmHeight.id, label: 'Height' },
 ] as const
+
+export { twoArmTorusSync } from './sync'
