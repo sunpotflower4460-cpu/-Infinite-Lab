@@ -3,18 +3,19 @@ import type { GeometryBatchWriter } from '../../../src/geometry/batch'
 import type { GeometryInstruction } from '../../../src/geometry/types'
 import { PRESETS } from '../../../src/lab/presets'
 import { circularDistance, MAX_Q, type SyncMeterState } from '../../../src/experiments/two-arm-3d/sync'
+import { meanDrift } from '../../../src/components/Canvas/SyncPanel'
 import { makeRunner } from '../helpers'
 
 const SYNC = 'two-arm-torus-sync'
 
 /** Run `steps` steps and return the last step's values (rule + measurements). */
-function finalEnv(constant: string, params: Record<string, number>, steps = 100_000) {
+function finalEnv(constant: string, params: Record<string, number | boolean>, steps = 100_000) {
   const r = makeRunner(SYNC, 100_000, params, 'integer', constant)
   r.advance(steps, undefined, true)
   return r.lastTrace!.env
 }
 
-function points(id: string, constant: string, params: Record<string, number>, steps: number) {
+function points(id: string, constant: string, params: Record<string, number | boolean>, steps: number) {
   const r = makeRunner(id, 100_000, params, 'integer', constant)
   const out: GeometryInstruction[] = []
   r.advance(steps, {
@@ -109,6 +110,8 @@ describe('replay', () => {
 describe('every Sync template does what its description says', () => {
   const expected: Record<string, { q: number; p?: number }> = {
     'sync-free': { q: 0 },
+    'sync-free-reverse': { q: 0 },
+    'sync-pi-3-reverse': { q: 1, p: -3 },
     'sync-22-7': { q: 7, p: 22 },
     'sync-pi-below': { q: 0 },
     'sync-pi-3': { q: 1, p: 3 },
@@ -120,11 +123,11 @@ describe('every Sync template does what its description says', () => {
     'sync-chaos': { q: 0 },
   }
   const templates = PRESETS.filter((p) => p.config.experiment === SYNC)
-  it('lists ten templates', () =>
+  it('lists twelve templates', () =>
     expect(templates.map((t) => t.id).sort()).toEqual(Object.keys(expected).sort()))
   for (const t of templates)
     it(`${t.id}: ${t.name}`, () => {
-      const env = finalEnv(t.config.constant, t.config.parameters as Record<string, number>)
+      const env = finalEnv(t.config.constant, t.config.parameters as Record<string, number | boolean>)
       const want = expected[t.id]!
       expect(env.sync_q).toBe(want.q)
       if (want.p !== undefined) expect(env.sync_p).toBe(want.p)
@@ -163,5 +166,39 @@ describe('strobe chart series', () => {
     const r = makeRunner(SYNC, 100_000, { K: 0.88 }, 'integer', 'pi')
     r.advance(12_345, undefined, true)
     expect(r.inspect(12_345).series).toEqual(r.lastTrace!.series)
+  })
+})
+
+describe('arm 2 turning the other way', () => {
+  it('K = 0: the torus is the mirror image through the table (x, y equal, z → −z)', () => {
+    const same = points(SYNC, 'pi', { K: 0 }, 5_000)
+    const rev = points(SYNC, 'pi', { K: 0, reverse2: true }, 5_000)
+    expect(rev).toHaveLength(same.length)
+    for (let i = 0; i < same.length; i++) {
+      const a = same[i] as { x: number; y: number; z: number },
+        b = rev[i] as { x: number; y: number; z: number }
+      expect(b.x).toBeCloseTo(a.x, 9)
+      expect(b.y).toBeCloseTo(a.y, 9)
+      expect(b.z).toBeCloseTo(-a.z, 9)
+    }
+  })
+
+  it('K = 0: the per-lap drift has the same size and the opposite sign (+50.97° ↔ −50.97°)', () => {
+    const drift = (reverse2: boolean) => {
+      const r = makeRunner(SYNC, 100_000, { K: 0, reverse2 }, 'integer', 'pi')
+      r.advance(20_000, undefined, true)
+      return meanDrift(r.lastTrace!.series!.values)!
+    }
+    expect(drift(false)).toBeCloseTo(360 * (Math.PI - 3), 6)
+    expect(drift(true)).toBeCloseTo(-360 * (Math.PI - 3), 6)
+    expect(finalEnv('pi', { K: 0, reverse2: true }, 20_000).sync_ratio).toBe(-Math.PI)
+  })
+
+  it('locks at the same threshold, onto −3/1', () => {
+    const threshold = 2 * Math.PI * (Math.PI - 3)
+    const below = finalEnv('pi', { K: threshold - 0.005, reverse2: true })
+    const above = finalEnv('pi', { K: threshold + 0.005, reverse2: true })
+    expect(below.sync_q).toBe(0)
+    expect([above.sync_q, above.sync_p]).toEqual([1, -3])
   })
 })

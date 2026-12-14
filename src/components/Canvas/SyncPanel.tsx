@@ -39,8 +39,9 @@ export function SyncPanel({ controller, disabled }: { controller: LabController;
     else setDraftD(null)
     if (value !== Number(params[key])) controller.switchView(SYNC_ID, { [key]: value })
   }
+  const reversed = Boolean(params.reverse2)
   const symbol = CONSTANTS[constantId]?.symbol ?? 'C'
-  const natural = (APPROX[constantId] ?? NaN) + detune
+  const natural = (reversed ? -1 : 1) * ((APPROX[constantId] ?? NaN) + detune)
   const toInteger = Math.abs(natural - Math.round(natural))
   const threshold = 2 * Math.PI * toInteger
 
@@ -79,6 +80,21 @@ export function SyncPanel({ controller, disabled }: { controller: LabController;
           />{' '}
           <span className="mono">{(draftD ?? detune).toFixed(2)}</span>
         </label>
+        <div className="sync-lever">
+          <span>腕2の向き</span>
+          <div className="sync-direction" role="group" aria-label="腕2の向き">
+            {[false, true].map((rev) => (
+              <button
+                key={String(rev)}
+                type="button"
+                aria-pressed={reversed === rev}
+                onClick={() => rev !== reversed && controller.switchView(SYNC_ID, { reverse2: rev })}
+              >
+                {rev ? '逆向き' : '同じ向き'}
+              </button>
+            ))}
+          </div>
+        </div>
         <label>
           <span>テンプレ</span>
           <select
@@ -96,9 +112,9 @@ export function SyncPanel({ controller, disabled }: { controller: LabController;
         </label>
       </fieldset>
       <div>
-        自然な比 {symbol}
-        {detune !== 0 && ` ${detune > 0 ? '+' : '−'} ${Math.abs(detune)}`} ≈ {natural.toFixed(4)} · 結合 K ={' '}
-        {K}
+        自然な比 {reversed ? `−(${symbol}` : symbol}
+        {detune !== 0 && ` ${detune > 0 ? '+' : '−'} ${Math.abs(detune)}`}
+        {reversed && ')'} ≈ {natural.toFixed(4)} · 結合 K = {K}
       </div>
       <SyncReading env={env} />
       <StrobeChart series={series} />
@@ -108,6 +124,8 @@ export function SyncPanel({ controller, disabled }: { controller: LabController;
         だけ一度押す（パルス結合）。どの比に揃うかは決めておらず、測っています。 整数比 {Math.round(natural)}
         /1 に揃う理論の閾値は K = 2π × {toInteger.toFixed(4)} ≈ {threshold.toFixed(4)}。K &lt; 1 は可逆、K
         &gt; 1 では周期の倍増やカオスも起こりえます。K &gt; 0 は決定的ですが BigInt の厳密計算ではありません。
+        「逆向き」は腕2だけを反対に回します。トーラスは上下に映した鏡像になり（真上から見た影は同じ）、一周ごとのずれは符号が逆になります。規則は同じなので、揃い方も鏡写しです（p/q
+        → −p/q）。
       </details>
     </div>
   )
@@ -165,6 +183,7 @@ export function StrobeChart({ series }: { series: StepSeries | undefined }) {
   const r = n > 300 ? 1.2 : n > 80 ? 1.8 : 2.6
   const end = start + n - 1
   const h = hover === null ? null : Math.min(n - 1, Math.max(0, hover))
+  const drift = meanDrift(values)
   return (
     <figure className="strobe-chart" data-testid="strobe-chart">
       <figcaption>一周ごとの腕2の角度（腕1が 0° を通る瞬間）</figcaption>
@@ -200,6 +219,12 @@ export function StrobeChart({ series }: { series: StepSeries | undefined }) {
           <circle cx={x(h)} cy={y(values[h]!)} r={4} fill={DOT} stroke="#0b0f17" strokeWidth={2} />
         )}
       </svg>
+      {drift !== null && (
+        <div className="strobe-readout mono" data-testid="strobe-drift">
+          一周あたりの平均のずれ {drift > 0 ? '+' : drift < 0 ? '−' : '±'}
+          {Math.abs(drift).toFixed(2)}°
+        </div>
+      )}
       <div className="strobe-readout mono" aria-live="polite">
         {h !== null ? `${start + h} 周目：${values[h]!.toFixed(1)}°` : '点にマウスを重ねると値が出ます'}
       </div>
@@ -210,4 +235,20 @@ export function StrobeChart({ series }: { series: StepSeries | undefined }) {
       </details>
     </figure>
   )
+}
+
+/**
+ * Mean change of the arm-2 angle from one lap to the next, each change taken the short way
+ * round (−180° … 180°). Read from the plotted laps only.
+ */
+export function meanDrift(values: number[]): number | null {
+  if (values.length < 2) return null
+  let sum = 0
+  for (let i = 1; i < values.length; i++) {
+    let d = values[i]! - values[i - 1]!
+    if (d > 180) d -= 360
+    if (d <= -180) d += 360
+    sum += d
+  }
+  return sum / (values.length - 1)
 }

@@ -1787,6 +1787,26 @@ input:not([type]) {
   font-size: 11px;
   grid-column: 2 / 4;
 }
+.sync-panel div.sync-lever {
+  display: grid;
+  grid-template-columns: 9.5em 1fr;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+}
+.sync-direction {
+  display: flex;
+  gap: 4px;
+}
+.sync-direction button {
+  min-height: 32px;
+  padding: 0 10px;
+  font-size: 11px;
+}
+.sync-direction button[aria-pressed='true'] {
+  border-color: #e6be79;
+  color: #e6be79;
+}
 .sync-locked {
   color: #e6be79;
 }

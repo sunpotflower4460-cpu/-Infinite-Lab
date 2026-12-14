@@ -112,6 +112,18 @@ const RAW: { id: string; name: string; description: string; config: unknown }[] 
     },
   },
   {
+    id: 'sync-free-reverse',
+    name: 'Sync ①逆 結合なし・腕2が逆回り：① の鏡像',
+    description:
+      'K = 0、腕2だけ逆向きに π 倍で回る。トーラスは ① を上下に映した鏡像（真上から見た影は同じ）で、巻きの向きが逆。一周ごとのずれは ① の +51° に対して −51°',
+    config: {
+      constant: 'pi',
+      precision: 100_000,
+      experiment: 'two-arm-torus-sync',
+      parameters: { K: 0, reverse2: true },
+    },
+  },
+  {
     id: 'sync-22-7',
     name: 'Sync ② 比較：22/7 は 7 周で閉じる',
     description: 'K = 0、比 22/7（分数）：結合がなくても 7 周で元の点に戻る。① と見比べる用',
@@ -144,6 +156,18 @@ const RAW: { id: string; name: string; description: string; config: unknown }[] 
       precision: 100_000,
       experiment: 'two-arm-torus-sync',
       parameters: { K: 0.9 },
+      presentation: { trail: 10000 },
+    },
+  },
+  {
+    id: 'sync-pi-3-reverse',
+    name: 'Sync ④逆 逆回り・K = 0.90：−3/1 に揃う',
+    description: '④ と同じ K = 0.90 で腕2だけ逆向き。同じ閾値で、逆向きに 3 回転（比 −3/1）に揃う。④ の鏡像',
+    config: {
+      constant: 'pi',
+      precision: 100_000,
+      experiment: 'two-arm-torus-sync',
+      parameters: { K: 0.9, reverse2: true },
       presentation: { trail: 10000 },
     },
   },

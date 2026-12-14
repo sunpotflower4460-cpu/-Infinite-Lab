@@ -42,6 +42,10 @@ import type {
  * C and K and is read off by the meter below, not imposed. K < 1 keeps the map invertible;
  * K > 1 allows chaos.
  *
+ * Reversed (reverse2): arm 2 turns the other way, θ₂⁰ = −(C + Δ)·t. On the torus this is the
+ * mirror image through the table (z → −z, same shadow from above); the per-lap drift changes
+ * sign. The rule is the same, so whatever locks, locks as the mirror image (p/q → −p/q).
+ *
  * Precision: θ₁ and the free part C·t are reduced exactly in BigInt (as in Torus), the nudges
  * are added in float64 — so K = 0 reproduces the Torus coordinates bit for bit, and K > 0 is
  * deterministic but no longer exact.
@@ -50,10 +54,16 @@ export const SYNC_ID = 'two-arm-torus-sync'
 
 const syncFormulas: FormulaSet = [
   assign('theta1', modTau([v('n'), v('dt')]), 'arm 1 angle, speed 1 (exact BigInt reduction)'),
+  assign('dir2', sub(num(1), mul(num(2), v('reverse2'))), 'arm 2 direction: +1 same as arm 1, −1 reversed'),
+  assign(
+    'arm2',
+    add(modTau([v('n'), v('dt')], true), modTau([v('n'), v('dt'), v('detune')])),
+    'arm 2 turned at natural speed C + Δ (each part reduced exactly in BigInt)',
+  ),
   assign(
     'free2',
-    mod(add(modTau([v('n'), v('dt')], true), modTau([v('n'), v('dt'), v('detune')])), mul(num(2), PI)),
-    'arm 2 without nudges, natural speed C + Δ (each part reduced exactly in BigInt)',
+    mod(sub(v('arm2'), mul(mul(num(2), v('reverse2')), v('arm2'))), mul(num(2), PI)),
+    'arm 2 without nudges: +arm2, or −arm2 when reversed (exact sign change)',
   ),
   assign(
     'lap',
@@ -63,7 +73,7 @@ const syncFormulas: FormulaSet = [
   assign(
     'psi',
     add(
-      sub(sub(v('free2'), modTau([v('theta1')], true)), modTau([v('theta1'), v('detune')])),
+      sub(v('free2'), mul(v('dir2'), add(modTau([v('theta1')], true), modTau([v('theta1'), v('detune')])))),
       v('delta_prev'),
     ),
     'arm 2 angle at the moment arm 1 passed 0 (used when lap = 1)',
@@ -84,6 +94,8 @@ const syncFormulas: FormulaSet = [
 const symbols = {
   theta1: 'θ₁',
   theta1_prev: 'θ₁[n−1]',
+  dir2: 's₂',
+  arm2: 'φ₂',
   free2: 'θ₂⁰',
   detune: 'Δ',
   lap: 'lap',
@@ -278,7 +290,8 @@ class TorusSync implements GeometryExperiment<SyncState> {
       this.constantRef = ctx.constant.binary
       this.constantFloat = constantValue(ctx.constant.binary)
     }
-    const reading = readMeter(this.state.meter, this.constantFloat + this.paramEnv.detune!, K)
+    const natural = (this.paramEnv.reverse2 ? -1 : 1) * (this.constantFloat + this.paramEnv.detune!)
+    const reading = readMeter(this.state.meter, natural, K)
     // Measurements (not part of the rule): shown by the Sync readout and kept in exports.
     env.sync_laps = reading.laps
     env.sync_ratio = reading.ratio
@@ -341,6 +354,13 @@ export const twoArmTorusSync: ExperimentDefinition = {
       max: 1,
       step: 0.0001,
       description: 'Shifts the natural speed of arm 2 away from C (0 keeps C exactly)',
+    },
+    {
+      key: 'reverse2',
+      label: 'ARM 2 REVERSED',
+      type: 'boolean',
+      default: false,
+      description: 'Arm 2 turns the other way (natural ratio −(C + Δ)): the mirror image of the torus',
     },
     {
       key: 'phase2',
