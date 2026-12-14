@@ -1859,3 +1859,20 @@ input:not([type]) {
   border-color: var(--accent);
   color: var(--accent);
 }
+
+.heart-cut {
+  margin: 8px 0 0;
+  max-width: 360px;
+}
+.heart-cut figcaption {
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.heart-cut svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}

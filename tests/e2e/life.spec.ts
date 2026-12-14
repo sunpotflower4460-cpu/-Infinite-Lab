@@ -39,3 +39,17 @@ test('supercoiling: removing 4 of 60 turns coils the ring and moves most of them
   await expect(page.getByTestId('supercoil-status')).toContainText('停止', { timeout: 150_000 })
   await expect(page.getByTestId('supercoil-wr')).toContainText('0.00 回')
 })
+
+test('heart: the E-wave rolls up into a ring that holds most of the shed circulation', async ({ page }) => {
+  test.setTimeout(180_000)
+  await page.goto('/#life')
+  await page.locator('#room-heart').scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('heart-status')).toContainText('停止', { timeout: 150_000 })
+  const share = parseInt(await page.getByTestId('heart-share').innerText())
+  expect(share).toBeGreaterThanOrEqual(90)
+  const ratio = Number((await page.getByTestId('heart-ring').innerText()).match(/（([\d.]+) 倍）/)![1])
+  expect(ratio).toBeGreaterThan(1.2)
+  expect(ratio).toBeLessThan(1.6)
+  expect(parseInt(await page.getByTestId('heart-loops').innerText())).toBeGreaterThan(0)
+  await expect(page.getByTestId('heart-cut').locator('polyline')).toHaveCount(2)
+})
