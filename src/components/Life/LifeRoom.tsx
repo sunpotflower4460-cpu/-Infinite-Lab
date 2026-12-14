@@ -4,6 +4,7 @@ import { DnaRingSection } from './DnaRingSection'
 import { HeartSection } from './HeartSection'
 import { RingsSection } from './RingsSection'
 import { SupercoilSection } from './SupercoilSection'
+import { SwirlSection } from './SwirlSection'
 
 /**
  * The "DNA と心臓" room: tori that are not drawn by hand but follow from measured numbers and
@@ -45,6 +46,9 @@ export function LifeRoom() {
         <a href="#life" onClick={jump('rings')}>
           4 二つの渦の輪
         </a>
+        <a href="#life" onClick={jump('swirl')}>
+          5 旋回する渦の輪
+        </a>
       </nav>
       <main className="room-body">
         <div className="room-intro">
@@ -58,6 +62,7 @@ export function LifeRoom() {
         <SupercoilSection />
         <HeartSection />
         <RingsSection />
+        <SwirlSection />
       </main>
     </div>
   )

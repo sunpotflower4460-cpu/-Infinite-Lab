@@ -68,3 +68,27 @@ test('two rings: the same way they leapfrog, opposite ways they spread into a la
   expect(parseFloat(await page.getByTestId('rings-growth').innerText())).toBeGreaterThan(4)
   await expect(page.getByTestId('rings-top').locator('circle')).not.toHaveCount(0)
 })
+
+test('swirling rings: the mirror pair winds opposite ways, the counter-swirling pair the same way', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await page.goto('/#life')
+  const sec = page.locator('#room-swirl')
+  await sec.scrollIntoViewIfNeeded()
+  const twist = async () =>
+    (await page.getByTestId('swirl-twist').innerText()).split('/').map((x) => parseFloat(x))
+  await expect(page.getByTestId('swirl-status')).toContainText('停止', { timeout: 200_000 })
+  const [a, b] = await twist()
+  expect(a).toBeGreaterThan(0)
+  expect(b).toBeCloseTo(-a!, 0)
+  expect(parseFloat(await page.getByTestId('swirl-radius').innerText())).toBeGreaterThan(1.5)
+  await sec.getByRole('button', { name: '逆旋回（巻きが同じ）' }).click()
+  await expect(page.getByTestId('swirl-status')).toContainText('停止', { timeout: 200_000 })
+  const [c, d] = await twist()
+  expect(c).toBeGreaterThan(0)
+  expect(d).toBeCloseTo(c!, 0)
+  const dye = (await page.getByTestId('swirl-dye').innerText()).split('/').map((x) => parseFloat(x))
+  expect(Math.sign(dye[0]!)).toBe(-Math.sign(dye[1]!))
+  await expect(page.getByTestId('swirl-top').locator('polyline')).not.toHaveCount(0)
+})
