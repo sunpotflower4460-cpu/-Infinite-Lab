@@ -1,0 +1,41 @@
+import { expect, test } from '@playwright/test'
+
+test('DNA room: 210 bp closes, 211 bp does not, and closing costs twist energy', async ({ page }) => {
+  await page.goto('/#lab')
+  await page.getByRole('button', { name: 'DNA と心臓の部屋' }).click()
+  await expect(page.getByTestId('life-room')).toBeVisible()
+  await expect(page).toHaveURL(/#life$/)
+  const bp = page.getByLabel('塩基数')
+  await bp.fill('210')
+  await expect(page.getByTestId('dna-seam')).toHaveText('0°（ぴったり閉じる）')
+  await bp.fill('211')
+  await expect(page.getByTestId('dna-seam')).toContainText('閉じない')
+  await expect(page.getByTestId('dna-energy')).not.toContainText('0.00 kT')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('life-room')).toBeHidden()
+})
+
+test('supercoiling: removing 4 of 60 turns coils the ring and moves most of them into writhe', async ({
+  page,
+}) => {
+  test.setTimeout(180_000)
+  await page.goto('/#life')
+  await page.locator('#room-supercoil').scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('supercoil-status')).toContainText('停止', { timeout: 150_000 })
+  const wr = Number(
+    (await page.getByTestId('supercoil-wr').innerText()).match(/[−+-]?[\d.]+/)![0].replace('−', '-'),
+  )
+  expect(wr).toBeLessThan(-2.4)
+  expect(wr).toBeGreaterThan(-3.4)
+  const flat = parseFloat(await page.getByTestId('supercoil-flat').innerText())
+  const now = parseFloat((await page.getByTestId('supercoil-energy').innerText()).split('=')[1]!)
+  expect(now).toBeLessThan(flat / 2)
+
+  // within the Zajac threshold the ring stays flat
+  const lever = page.getByLabel('ΔLk', { exact: true })
+  await lever.focus()
+  for (let k = 0; k < 5; k++) await lever.press('ArrowRight')
+  await expect(lever).toHaveValue('1')
+  await expect(page.getByTestId('supercoil-status')).toContainText('停止', { timeout: 150_000 })
+  await expect(page.getByTestId('supercoil-wr')).toContainText('0.00 回')
+})

@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { closeLifeRoom } from '../../life/room'
 import { DnaRingSection } from './DnaRingSection'
+import { SupercoilSection } from './SupercoilSection'
 
 /**
  * The "DNA と心臓" room: tori that are not drawn by hand but follow from measured numbers and
@@ -33,6 +34,9 @@ export function LifeRoom() {
         <a href="#life" onClick={jump('dna-ring')}>
           1 二本鎖を輪にする
         </a>
+        <a href="#life" onClick={jump('supercoil')}>
+          2 超らせん
+        </a>
       </nav>
       <main className="room-body">
         <div className="room-intro">
@@ -43,6 +47,7 @@ export function LifeRoom() {
           </p>
         </div>
         <DnaRingSection />
+        <SupercoilSection />
       </main>
     </div>
   )
