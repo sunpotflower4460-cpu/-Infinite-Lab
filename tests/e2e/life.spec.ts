@@ -53,3 +53,18 @@ test('heart: the E-wave rolls up into a ring that holds most of the shed circula
   expect(parseInt(await page.getByTestId('heart-loops').innerText())).toBeGreaterThan(0)
   await expect(page.getByTestId('heart-cut').locator('polyline')).toHaveCount(2)
 })
+
+test('two rings: the same way they leapfrog, opposite ways they spread into a larger circle', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await page.goto('/#life')
+  const sec = page.locator('#room-rings')
+  await sec.scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('rings-status')).toContainText('停止', { timeout: 200_000 })
+  expect(parseInt(await page.getByTestId('rings-passes').innerText())).toBeGreaterThanOrEqual(3)
+  await sec.getByRole('button', { name: '逆向き（向かい合う）' }).click()
+  await expect(page.getByTestId('rings-status')).toContainText('停止', { timeout: 200_000 })
+  expect(parseFloat(await page.getByTestId('rings-growth').innerText())).toBeGreaterThan(4)
+  await expect(page.getByTestId('rings-top').locator('circle')).not.toHaveCount(0)
+})

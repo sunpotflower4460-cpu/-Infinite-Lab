@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { closeLifeRoom } from '../../life/room'
 import { DnaRingSection } from './DnaRingSection'
 import { HeartSection } from './HeartSection'
+import { RingsSection } from './RingsSection'
 import { SupercoilSection } from './SupercoilSection'
 
 /**
@@ -41,6 +42,9 @@ export function LifeRoom() {
         <a href="#life" onClick={jump('heart')}>
           3 心臓の渦の輪
         </a>
+        <a href="#life" onClick={jump('rings')}>
+          4 二つの渦の輪
+        </a>
       </nav>
       <main className="room-body">
         <div className="room-intro">
@@ -53,6 +57,7 @@ export function LifeRoom() {
         <DnaRingSection />
         <SupercoilSection />
         <HeartSection />
+        <RingsSection />
       </main>
     </div>
   )
