@@ -1,0 +1,149 @@
+{
+ "P1": {
+  "3d": {
+   "dla": [
+    2.428626793267795,
+    2.561654591209611,
+    2.3738041923764714
+   ],
+   "eden": [
+    3.576779605198364,
+    3.5761917596536863,
+    3.585873884329085
+   ],
+   "hit": true,
+   "miss": false
+  },
+  "2d": {
+   "dla": [
+    1.6717174897049707,
+    1.607747727616474,
+    1.7683244841816492
+   ],
+   "eden": [
+    2.113642250272999,
+    2.0701752693422253,
+    2.1001772967049868
+   ],
+   "hit": true,
+   "miss": false
+  }
+ },
+ "P2": {
+  "3d": {
+   "rings": 16,
+   "mean_ratio": 1.0000365737692927,
+   "hit": true
+  },
+  "2d": {
+   "rings": 18,
+   "mean_ratio": 1.0010400665642603,
+   "hit": true
+  }
+ },
+ "P3": {
+  "3d a0=10.0,cs=0.3": {
+   "rings": 4,
+   "mean_ratio": 1.845959595959596,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  },
+  "3d a0=10.0,cs=0.5": {
+   "rings": 3,
+   "verdict": "not testable"
+  },
+  "3d a0=30.0,cs=0.3": {
+   "rings": 6,
+   "mean_ratio": 1.471530920060332,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  },
+  "3d a0=30.0,cs=0.5": {
+   "rings": 4,
+   "mean_ratio": 2.7792022792022792,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  },
+  "2d a0=10.0,cs=0.3": {
+   "rings": 11,
+   "mean_ratio": 1.2602291793299232,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  },
+  "2d a0=10.0,cs=0.5": {
+   "rings": 5,
+   "mean_ratio": 1.9825036075036078,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  },
+  "2d a0=30.0,cs=0.3": {
+   "rings": 18,
+   "mean_ratio": 1.1443427170560274,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  },
+  "2d a0=30.0,cs=0.5": {
+   "rings": 8,
+   "mean_ratio": 1.4236831953152482,
+   "frac_increasing": 1.0,
+   "verdict": "hit"
+  }
+ },
+ "P4": [
+  [
+   "3d wave",
+   1.0000365737692927,
+   "wave",
+   "wave"
+  ],
+  [
+   "3d a0=10.0,cs=0.3",
+   1.845959595959596,
+   "diffusion",
+   "diffusion"
+  ],
+  [
+   "3d a0=30.0,cs=0.3",
+   1.471530920060332,
+   "diffusion",
+   "diffusion"
+  ],
+  [
+   "3d a0=30.0,cs=0.5",
+   2.7792022792022792,
+   "diffusion",
+   "diffusion"
+  ],
+  [
+   "2d wave",
+   1.0010400665642603,
+   "wave",
+   "wave"
+  ],
+  [
+   "2d a0=10.0,cs=0.3",
+   1.2602291793299232,
+   "diffusion",
+   "diffusion"
+  ],
+  [
+   "2d a0=10.0,cs=0.5",
+   1.9825036075036078,
+   "diffusion",
+   "diffusion"
+  ],
+  [
+   "2d a0=30.0,cs=0.3",
+   1.1443427170560274,
+   "diffusion",
+   "diffusion"
+  ],
+  [
+   "2d a0=30.0,cs=0.5",
+   1.4236831953152482,
+   "diffusion",
+   "diffusion"
+  ]
+ ],
+ "P4_all_correct": true
+}

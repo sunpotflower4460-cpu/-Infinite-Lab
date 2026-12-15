@@ -36,7 +36,7 @@ def _neighbours(dim):
     return out
 
 
-def dla(dim, n_particles, seed):
+def dla(dim, n_particles, seed, return_points=False):
     rng = np.random.default_rng(seed)
     nb = _neighbours(dim)
     occ = {tuple([0] * dim)}
@@ -67,10 +67,10 @@ def dla(dim, n_particles, seed):
         if len(occ) % 50 == 0:
             P = np.array(pts)
             rg.append((len(occ), float(np.sqrt(((P - P.mean(0)) ** 2).sum(1).mean()))))
-    return rg
+    return (rg, np.array(pts)) if return_points else rg
 
 
-def eden(dim, n_particles, seed):
+def eden(dim, n_particles, seed, return_points=False):
     rng = np.random.default_rng(seed)
     nb = _neighbours(dim)
     origin = tuple([0] * dim)
@@ -95,7 +95,7 @@ def eden(dim, n_particles, seed):
         if len(occ) % 50 == 0:
             P = np.array(pts)
             rg.append((len(occ), float(np.sqrt(((P - P.mean(0)) ** 2).sum(1).mean()))))
-    return rg
+    return (rg, np.array(pts)) if return_points else rg
 
 
 def dimension(rg):
@@ -131,7 +131,7 @@ def ratios(pos):
     return [float(s[i + 1] / s[i]) for i in range(len(s) - 1)]
 
 
-def wave(dim, omega=1.0, c=1.0, R=200.0, dr=0.1, r0=1.0, T=150.0):
+def wave(dim, omega=1.0, c=1.0, R=200.0, dr=0.1, r0=1.0, T=150.0, return_field=False):
     r = np.arange(0, R, dr)
     dt = 0.4 * dr / c
     u = np.zeros_like(r)
@@ -147,11 +147,12 @@ def wave(dim, omega=1.0, c=1.0, R=200.0, dr=0.1, r0=1.0, T=150.0):
     front = c * T
     keep = r < 0.8 * front
     pos = ring_positions(np.where(keep, u, 0.0), r, rmin=10.0)
-    return {"rings": pos, "ratios": ratios(pos), "wavelength": 2 * math.pi * c / omega}
+    out = {"rings": pos, "ratios": ratios(pos), "wavelength": 2 * math.pi * c / omega}
+    return (out, r, u) if return_field else out
 
 
 def liesegang(dim, a0, cs, b0=1.0, Da=1.0, Db=0.5, Dc=1.0, k=1.0, cp=0.1, lam=1.0, R=300.0, dr=0.5,
-              r0=5.0, T=15000.0):
+              r0=5.0, T=15000.0, return_field=False):
     r = np.arange(0, R, dr)
     dt = 0.2 * dr * dr / (2 * dim * max(Da, Db, Dc))
     a = np.zeros_like(r)
@@ -171,7 +172,8 @@ def liesegang(dim, a0, cs, b0=1.0, Da=1.0, Db=0.5, Dc=1.0, k=1.0, cp=0.1, lam=1.
         a[src], b[src] = a0, 0.0
         t += dt
     pos = ring_positions(d, r, rmin=r0 + 2)
-    return {"rings": pos, "ratios": ratios(pos), "d_max": float(d.max())}
+    out = {"rings": pos, "ratios": ratios(pos), "d_max": float(d.max())}
+    return (out, r, d) if return_field else out
 
 
 def main():
