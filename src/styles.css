@@ -1917,3 +1917,30 @@ input:not([type]) {
 .swirl-flowcut p {
   margin: 4px 0 0;
 }
+
+.plane-views {
+  display: grid;
+  grid-template-columns: 256px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+.plane-flat {
+  margin: 0;
+}
+.plane-flat figcaption {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.plane-flat canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+@media (max-width: 700px) {
+  .plane-views {
+    grid-template-columns: 1fr;
+  }
+}

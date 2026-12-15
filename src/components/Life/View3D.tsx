@@ -3,8 +3,11 @@ import {
   BufferAttribute,
   BufferGeometry,
   Color,
+  DoubleSide,
   Line,
   LineBasicMaterial,
+  Mesh,
+  MeshBasicMaterial,
   LineSegments,
   PerspectiveCamera,
   Points,
@@ -16,12 +19,15 @@ import {
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 
 export interface Shape3D {
-  kind: 'line' | 'segments' | 'points'
+  /** 'triangles': every three points are one filled triangle (use with `colors`) */
+  kind: 'line' | 'segments' | 'points' | 'triangles'
   /** xyz triples */
   points: Float32Array
   color: string
   opacity?: number
   size?: number
+  /** per-point colours (r, g, b in 0..1), used instead of `color` */
+  colors?: Float32Array
 }
 
 /**
@@ -115,24 +121,38 @@ export function View3D({
     for (const sh of shapes) {
       const g = new BufferGeometry()
       g.setAttribute('position', new BufferAttribute(sh.points, 3))
-      const color = new Color(sh.color)
+      if (sh.colors) g.setAttribute('color', new BufferAttribute(sh.colors, 3))
+      const vertexColors = sh.colors !== undefined
+      const color = new Color(vertexColors ? '#ffffff' : sh.color)
       const transparent = sh.opacity !== undefined && sh.opacity < 1
       const obj =
-        sh.kind === 'points'
-          ? new Points(
+        sh.kind === 'triangles'
+          ? new Mesh(
               g,
-              new PointsMaterial({
+              new MeshBasicMaterial({
                 color,
-                size: sh.size ?? 3,
-                sizeAttenuation: false,
+                vertexColors,
+                side: DoubleSide,
                 transparent,
                 opacity: sh.opacity ?? 1,
               }),
             )
-          : new (sh.kind === 'line' ? Line : LineSegments)(
-              g,
-              new LineBasicMaterial({ color, transparent, opacity: sh.opacity ?? 1 }),
-            )
+          : sh.kind === 'points'
+            ? new Points(
+                g,
+                new PointsMaterial({
+                  color,
+                  vertexColors,
+                  size: sh.size ?? 3,
+                  sizeAttenuation: false,
+                  transparent,
+                  opacity: sh.opacity ?? 1,
+                }),
+              )
+            : new (sh.kind === 'line' ? Line : LineSegments)(
+                g,
+                new LineBasicMaterial({ color, vertexColors, transparent, opacity: sh.opacity ?? 1 }),
+              )
       s.scene.add(obj)
       for (let i = 0; i < sh.points.length; i += 3) {
         const x = sh.points[i]!,
@@ -149,7 +169,12 @@ export function View3D({
     if (s.fitted !== fitKey && Number.isFinite(minX)) {
       const center = new Vector3((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2)
       const radius = Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 2 || 1
-      const dist = (radius / Math.sin((s.camera.fov * Math.PI) / 360)) * 1.05
+      // fit the narrower of the two fields of view
+      const half = Math.min(
+        (s.camera.fov * Math.PI) / 360,
+        Math.atan(Math.tan((s.camera.fov * Math.PI) / 360) * s.camera.aspect),
+      )
+      const dist = (radius / Math.sin(half)) * 1.05
       const dir = new Vector3(0.55, -1, 0.75)
       if (up[1] === 1) dir.set(0.75, 0.55, 1)
       dir.normalize()

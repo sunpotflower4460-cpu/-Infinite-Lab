@@ -97,3 +97,21 @@ test('swirling rings: the mirror pair winds opposite ways, the counter-swirling 
   expect(new Set(senses.map((x) => (x === '↻⊗' || x === '↺⊙' ? 'R' : 'L'))).size).toBe(1)
   await expect(page.getByTestId('swirl-flowcut')).toBeVisible()
 })
+
+test('torus plane: two pairs that meet exchange partners, and the total rotation stays zero', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await page.goto('/#life')
+  const sec = page.locator('#room-plane')
+  await sec.scrollIntoViewIfNeeded()
+  await sec.getByRole('button', { name: '二組が出会う' }).click()
+  await expect
+    .poll(async () => parseInt(await page.getByTestId('plane-exchanges').innerText()), {
+      timeout: 200_000,
+    })
+    .toBeGreaterThanOrEqual(2)
+  await expect(page.getByTestId('plane-total')).toContainText('0')
+  await expect(page.getByTestId('plane-count')).toContainText('2 / 2')
+  await expect(page.getByTestId('plane-flat')).toBeVisible()
+})
