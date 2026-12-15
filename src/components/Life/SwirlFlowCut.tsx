@@ -137,17 +137,49 @@ export function SwirlFlowCut({ s, reading, u0 }: { s: SwirlState; reading: Swirl
     c.fillStyle = 'rgba(255,255,255,0.6)'
     c.font = '12px sans-serif'
     c.fillText('軸', W / 2 + 4, 14)
-    // each core: which way it turns, and whether the swirl comes out or goes in
-    c.font = 'bold 20px sans-serif'
+    // each core: an arrowed arc for the way it turns, ⊙ / ⊗ in the middle for the swirl
     for (const k of cores) {
       const px = sx(k.x),
-        py = sz(k.z)
-      c.fillStyle = '#ffffff'
-      c.fillText(k.spin > 0 ? '↺' : '↻', px - 30, py - 12)
+        py = sz(k.z),
+        R = 20
+      // on the canvas y points down, so anticlockwise on the screen is decreasing angle
+      const ccw = k.spin > 0
+      const a0 = ccw ? 0.35 : Math.PI + 0.35,
+        a1 = ccw ? a0 - 1.7 * Math.PI : a0 + 1.7 * Math.PI
+      c.strokeStyle = c.fillStyle = '#ffffff'
+      c.lineWidth = 2.5
+      c.beginPath()
+      c.arc(px, py, R, a0, a1, ccw)
+      c.stroke()
+      const ex = px + R * Math.cos(a1),
+        ey = py + R * Math.sin(a1)
+      const tang = a1 + (ccw ? -Math.PI / 2 : Math.PI / 2) // direction of travel at the end
+      c.beginPath()
+      c.moveTo(ex + 8 * Math.cos(tang), ey + 8 * Math.sin(tang))
+      c.lineTo(ex + 6 * Math.cos(tang + 2.2), ey + 6 * Math.sin(tang + 2.2))
+      c.lineTo(ex + 6 * Math.cos(tang - 2.2), ey + 6 * Math.sin(tang - 2.2))
+      c.closePath()
+      c.fill()
       if (k.across !== 0) {
-        c.fillStyle = k.across > 0 ? 'rgb(255,190,140)' : 'rgb(150,230,240)'
-        c.fillText(k.across > 0 ? '⊙' : '⊗', px + 12, py - 12)
+        c.lineWidth = 2
+        c.strokeStyle = k.across > 0 ? 'rgb(255,190,140)' : 'rgb(150,230,240)'
+        c.fillStyle = c.strokeStyle
+        c.beginPath()
+        c.arc(px, py, 8, 0, 2 * Math.PI)
+        c.stroke()
+        c.beginPath()
+        if (k.across > 0) {
+          c.arc(px, py, 2.5, 0, 2 * Math.PI)
+          c.fill()
+        } else {
+          c.moveTo(px - 5.5, py - 5.5)
+          c.lineTo(px + 5.5, py + 5.5)
+          c.moveTo(px + 5.5, py - 5.5)
+          c.lineTo(px - 5.5, py + 5.5)
+          c.stroke()
+        }
       }
+      c.lineWidth = 1
     }
   })
 
