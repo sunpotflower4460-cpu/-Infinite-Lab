@@ -6,10 +6,13 @@
  *
  * Forced for every torus and every flow on it (theorems, checked here numerically):
  *   - Gauss–Bonnet: the outer half (K > 0) bends by +4π, the inner half (K < 0) by −4π.
- *   - Stokes: the rotation of any flow on the closed surface adds up to zero.
- *   - Poincaré–Hopf: turning centres (index +1) and saddles (index −1) are equally many. The same
- *     holds inside each half when the halves are bands wrapping round the torus (as in the 1:1
- *     split), because a band, like the torus, has Euler number 0.
+ *   - Stokes: the rotation of any flow on the closed surface adds up to zero (this one holds on
+ *     every closed surface, the sphere too; it is not special to the torus).
+ *   - Poincaré–Hopf: turning centres (index +1) and saddles (index −1) are equally many.
+ * Inside each half of the 1:1 split (a band, Euler number 0) centres and saddles are equally many
+ * only when the flow does not turn round along the band's edge (for instance when the edge is a
+ * streamline). Not for every flow: random flows break it in one band and the other band makes up
+ * the difference (see the tests).
  *
  * The ☯ shape: split the surface by a line that goes once round the tube per turn round the axis
  * (v = u + c) and its half-turn copy, and look straight down when R = r.

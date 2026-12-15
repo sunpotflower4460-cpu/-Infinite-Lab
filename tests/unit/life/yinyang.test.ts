@@ -34,6 +34,17 @@ describe("the torus's yin and yang", () => {
     }
   })
 
+  it('inside each half the counts need not match for any flow, though the whole torus always does', () => {
+    let broken = 0
+    for (let seed = 1; seed <= 8; seed++) {
+      const cps = criticalPoints(randomFlow(128, seed), 128)
+      const net = (h: number) => cps.filter((p) => p.half === h).reduce((a, p) => a + p.index, 0)
+      expect(net(1) + net(-1)).toBe(0)
+      if (net(1) !== 0) broken++
+    }
+    expect(broken).toBeGreaterThan(0)
+  })
+
   it('in the 1:1 split each half holds one centre and one saddle, the saddle behind the other eye', () => {
     const N = 128
     const cp = criticalPoints(
