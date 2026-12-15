@@ -179,3 +179,37 @@ test('breathing torus: two rings breathe in turn, the mean of R² stays put, a w
   await expect(page.getByTestId('breath-half')).toContainText('66 %', { timeout: 120_000 })
   await expect(page.getByTestId('breath-shape').locator('circle')).toHaveCount(2)
 })
+
+test('heart and breath torus: real records give the research numbers, and a CSV can be read in', async ({
+  page,
+}) => {
+  await page.goto('/#life')
+  const sec = page.locator('#room-heartbreath')
+  await sec.scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('hb-nu')).toHaveText('3.71')
+  await expect(page.getByTestId('hb-k')).toContainText('K/d = 2.17')
+  await expect(page.getByTestId('hb-frac')).toHaveText('29.0 %')
+  await expect(page.getByTestId('hb-whole')).toContainText('揃った窓 12.3 %')
+  await expect(page.getByTestId('hb-map').locator('circle')).toHaveCount(40)
+  await sec.getByRole('button', { name: /23 歳/ }).click()
+  await expect(page.getByTestId('hb-frac')).toHaveText('1.0 %')
+  // a steady heart, 4.2 beats per breath: the heart's arm moves on by a fifth each breath
+  const lines = ['kind,time']
+  for (let k = 0; k < 420; k++) lines.push(`beat,${(0.8 * k).toFixed(3)}`)
+  for (let j = 0; j < 100; j++) lines.push(`breath,${(3.36 * j + 0.3).toFixed(3)}`)
+  await page.getByTestId('hb-file').setInputFiles({
+    name: 'mine.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from(lines.join('\n')),
+  })
+  await expect(page.getByTestId('hb-source')).toContainText('読み込んだ記録（mine.csv）')
+  await expect(page.getByTestId('hb-nu')).toHaveText('4.20')
+  await expect(page.getByTestId('hb-frac')).toHaveText('0.0 %')
+  await expect(page.getByTestId('hb-own-dot')).toBeVisible()
+  await page.getByTestId('hb-file').setInputFiles({
+    name: 'short.csv',
+    mimeType: 'text/csv',
+    buffer: Buffer.from('beat,1\nbreath,2'),
+  })
+  await expect(page.getByTestId('hb-error')).toContainText('拍が 1 個しかありません')
+})

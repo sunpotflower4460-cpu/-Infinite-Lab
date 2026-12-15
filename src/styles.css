@@ -2026,3 +2026,38 @@ input:not([type]) {
     grid-template-columns: 48px repeat(4, minmax(0, 1fr));
   }
 }
+
+/* 11 heart and breath on one torus */
+.hb-strip {
+  margin: 0 0 12px;
+  max-width: 620px;
+}
+.hb-strip svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: #000;
+  border-radius: 6px;
+}
+.hb-strip figcaption {
+  font-size: 12px;
+  color: var(--muted, #8892a3);
+  margin-top: 4px;
+  text-align: center;
+}
+.hb-slider,
+.hb-file {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--muted, #8892a3);
+  margin: 8px 0;
+  max-width: 620px;
+}
+.hb-slider input {
+  width: 100%;
+}
+.yy-dots svg {
+  display: block;
+  border-radius: 6px;
+}

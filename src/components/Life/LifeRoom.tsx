@@ -5,6 +5,7 @@ import { HeartSection } from './HeartSection'
 import { PlaneSection } from './PlaneSection'
 import { BoxSection } from './BoxSection'
 import { BreathSection } from './BreathSection'
+import { HeartBreathSection } from './HeartBreathSection'
 import { BalanceSection, TaijiSection } from './YinYangSection'
 import { RingsSection } from './RingsSection'
 import { SupercoilSection } from './SupercoilSection'
@@ -68,6 +69,9 @@ export function LifeRoom() {
         <a href="#life" onClick={jump('breath')}>
           10 呼吸するトーラス
         </a>
+        <a href="#life" onClick={jump('heartbreath')}>
+          11 心拍と呼吸のトーラス
+        </a>
       </nav>
       <main className="room-body">
         <div className="room-intro">
@@ -87,6 +91,7 @@ export function LifeRoom() {
         <BalanceSection />
         <TaijiSection />
         <BreathSection />
+        <HeartBreathSection />
       </main>
     </div>
   )
