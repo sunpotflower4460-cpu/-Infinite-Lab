@@ -163,3 +163,19 @@ test('torus yin-yang: the balance holds, the ☯ has its dots, and a small slip 
   await page.locator('#room-taiji input[type="range"]').fill('0.6')
   await expect(page.getByTestId('taiji-state')).toHaveText('ロック（コヒーレント）')
 })
+
+test('breathing torus: two rings breathe in turn, the mean of R² stays put, a wider gap gathers the breath at its end', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await page.goto('/#life')
+  const sec = page.locator('#room-breath')
+  await sec.scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('breath-status')).toContainText('停止', { timeout: 120_000 })
+  await expect(page.getByTestId('breath-passes')).toContainText('4 回')
+  await expect(page.getByTestId('breath-rms')).toHaveText(/^(0\.99[6-9]|1\.00[0-4])$/)
+  await expect(page.getByTestId('breath-half')).toContainText('48 %')
+  await sec.getByRole('button', { name: '間隔 2' }).click()
+  await expect(page.getByTestId('breath-half')).toContainText('66 %', { timeout: 120_000 })
+  await expect(page.getByTestId('breath-shape').locator('circle')).toHaveCount(2)
+})

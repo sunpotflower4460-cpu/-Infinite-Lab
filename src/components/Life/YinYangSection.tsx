@@ -457,7 +457,7 @@ function SpeedPlot({ history, t, dw, K }: { history: [number, number][]; t: numb
 
 /* ── drawing ────────────────────────────────────────────────────────────────────────── */
 
-function Canvas({
+export function Canvas({
   w,
   h,
   draw,
