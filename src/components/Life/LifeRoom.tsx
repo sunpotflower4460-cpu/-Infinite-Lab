@@ -3,6 +3,7 @@ import { closeLifeRoom } from '../../life/room'
 import { DnaRingSection } from './DnaRingSection'
 import { HeartSection } from './HeartSection'
 import { PlaneSection } from './PlaneSection'
+import { BoxSection } from './BoxSection'
 import { RingsSection } from './RingsSection'
 import { SupercoilSection } from './SupercoilSection'
 import { SwirlSection } from './SwirlSection'
@@ -53,6 +54,9 @@ export function LifeRoom() {
         <a href="#life" onClick={jump('plane')}>
           6 トーラスの上の渦
         </a>
+        <a href="#life" onClick={jump('box')}>
+          7 3 次元のトーラスの中の渦
+        </a>
       </nav>
       <main className="room-body">
         <div className="room-intro">
@@ -68,6 +72,7 @@ export function LifeRoom() {
         <RingsSection />
         <SwirlSection />
         <PlaneSection />
+        <BoxSection />
       </main>
     </div>
   )

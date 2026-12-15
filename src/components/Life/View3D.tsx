@@ -41,12 +41,15 @@ export function View3D({
   height = 360,
   label,
   up = [0, 0, 1],
+  sphere = false,
 }: {
   shapes: Shape3D[]
   fitKey: string
   height?: number
   label: string
   up?: [number, number, number]
+  /** frame the whole bounding box (its diagonal), not just its longest side */
+  sphere?: boolean
 }) {
   const host = useRef<HTMLDivElement>(null)
   const state = useRef<{
@@ -168,7 +171,10 @@ export function View3D({
     }
     if (s.fitted !== fitKey && Number.isFinite(minX)) {
       const center = new Vector3((minX + maxX) / 2, (minY + maxY) / 2, (minZ + maxZ) / 2)
-      const radius = Math.max(maxX - minX, maxY - minY, maxZ - minZ) / 2 || 1
+      const radius =
+        (sphere
+          ? Math.hypot(maxX - minX, maxY - minY, maxZ - minZ)
+          : Math.max(maxX - minX, maxY - minY, maxZ - minZ)) / 2 || 1
       // fit the narrower of the two fields of view
       const half = Math.min(
         (s.camera.fov * Math.PI) / 360,
@@ -185,7 +191,7 @@ export function View3D({
       s.controls.target.copy(center)
       s.fitted = fitKey
     }
-  }, [shapes, fitKey, up])
+  }, [shapes, fitKey, up, sphere])
 
   return <div className="life-view" ref={host} role="img" aria-label={label} style={{ height }} />
 }

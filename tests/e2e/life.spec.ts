@@ -115,3 +115,28 @@ test('torus plane: two pairs that meet exchange partners, and the total rotation
   await expect(page.getByTestId('plane-count')).toContainText('2 / 2')
   await expect(page.getByTestId('plane-flat')).toBeVisible()
 })
+
+test('3D torus: columns run in a worker, the total turning stays zero, the view shows surfaces', async ({
+  page,
+}) => {
+  test.setTimeout(240_000)
+  await page.goto('/#life')
+  const sec = page.locator('#room-box')
+  await sec.scrollIntoViewIfNeeded()
+  await expect
+    .poll(async () => parseFloat(await page.getByTestId('box-status').innerText()), {
+      timeout: 200_000,
+    })
+    .toBeGreaterThan(3)
+  await expect(page.getByTestId('box-total')).toContainText('0')
+  // the columns start with almost nothing varying up and down
+  expect(parseFloat(await page.getByTestId('box-3d').innerText())).toBeLessThan(5)
+  await expect(page.getByTestId('box-slice')).toBeVisible()
+  await expect(page.getByTestId('box-hand').locator('polyline')).toHaveCount(1)
+  await sec.getByRole('button', { name: '3 次元のランダム' }).click()
+  await expect
+    .poll(async () => parseFloat(await page.getByTestId('box-3d').innerText()), {
+      timeout: 60_000,
+    })
+    .toBeGreaterThan(50)
+})

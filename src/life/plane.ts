@@ -69,7 +69,7 @@ export const L = 2 * Math.PI
 const fftCache = new Map<number, { cos: Float64Array; sin: Float64Array; rev: Uint32Array }>()
 
 /** In-place radix-2 FFT of n points with stride; sign −1 forward, +1 inverse (unnormalised). */
-function fft1(
+export function fft1(
   re: Float64Array,
   im: Float64Array,
   off: number,
@@ -143,7 +143,7 @@ function fft2(re: Float64Array, im: Float64Array, N: number, sign: number): void
   }
 }
 
-const wave = (k: number, N: number) => (k <= N / 2 ? k : k - N)
+export const wave = (k: number, N: number) => (k <= N / 2 ? k : k - N)
 
 export function newPlane(opts: PlaneOptions): PlaneState {
   const o: Required<PlaneOptions> = {
@@ -218,7 +218,7 @@ export function newPlane(opts: PlaneOptions): PlaneState {
 }
 
 /** A small deterministic random generator (mulberry32). */
-function rng(seed: number): () => number {
+export function rng(seed: number): () => number {
   let a = seed >>> 0
   return () => {
     a = (a + 0x6d2b79f5) >>> 0
