@@ -557,3 +557,37 @@ export function vortexLine(
   const twist = Math.abs(poloidal) > 0.05 ? -(th - theta0) / poloidal : Infinity
   return { points: pts, twist }
 }
+
+/** A ring's core as it shows in the cut through the axis, on one side of the axis. */
+export interface CutCore {
+  /** screen position: x across (the axis at 0, right is θ = 0), z up */
+  x: number
+  z: number
+  /** +1 if the flow round this core turns anticlockwise on the screen, −1 clockwise */
+  spin: number
+  /** +1 if the flow round the axis comes out of the screen here, −1 into it, 0 without swirl */
+  across: number
+}
+
+/**
+ * The cut through the axis meets every ring twice, once on each side of the axis. Seen from one
+ * side of that plane, the same ring turns the other way on the other side, and its swirl comes out
+ * of the screen on one side and goes in on the other. The screen's right is θ = 0 and its normal
+ * (towards the viewer) is −ŷ, so a vector along ê_θ shows as −side out of the screen.
+ */
+export function cutCores(s: SwirlState, reading: SwirlReading): CutCore[] {
+  const out: CutCore[] = []
+  for (const c of reading.rings) {
+    const wTheta = c.r * sample(s, s.eta, c.r, c.z)
+    const uTheta = sample(s, s.C, c.r, c.z) / c.r
+    const swirlSign = Math.abs(uTheta) > 1e-6 ? Math.sign(uTheta) : 0
+    for (const side of [-1, 1])
+      out.push({
+        x: side * c.r,
+        z: c.z,
+        spin: -side * Math.sign(wTheta),
+        across: swirlSign === 0 ? 0 : -side * swirlSign,
+      })
+  }
+  return out
+}

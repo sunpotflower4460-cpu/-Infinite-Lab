@@ -91,4 +91,9 @@ test('swirling rings: the mirror pair winds opposite ways, the counter-swirling 
   const dye = (await page.getByTestId('swirl-dye').innerText()).split('/').map((x) => parseFloat(x))
   expect(Math.sign(dye[0]!)).toBe(-Math.sign(dye[1]!))
   await expect(page.getByTestId('swirl-top').locator('polyline')).not.toHaveCount(0)
+  // in the cut, every core of the counter-swirling pair turns and crosses in the same combination
+  const senses = (await page.getByTestId('swirl-cut-senses').innerText()).split(' / ')
+  expect(senses).toHaveLength(4)
+  expect(new Set(senses.map((x) => (x === '↻⊗' || x === '↺⊙' ? 'R' : 'L'))).size).toBe(1)
+  await expect(page.getByTestId('swirl-flowcut')).toBeVisible()
 })

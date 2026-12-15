@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { newSwirl, readSwirl, stepSwirl, vortexLine, type SwirlOptions } from '../../../src/life/swirl'
+import {
+  cutCores,
+  newSwirl,
+  readSwirl,
+  stepSwirl,
+  vortexLine,
+  type SwirlOptions,
+} from '../../../src/life/swirl'
 
 // a coarse grid keeps these fast; the room runs 96 × 256
 const coarse = (o: SwirlOptions) => newSwirl({ nr: 48, nz: 128, ...o })
@@ -71,5 +78,25 @@ describe('swirling vortex rings', () => {
     const swirling = readSwirl(runTo(coarse({ pairing: 'single', swirl: 2 }), 4)).rings[0]!.z
     expect(plain).toBeGreaterThan(0.5)
     expect(swirling).toBeLessThan(plain)
+  })
+
+  it('in the cut through the axis each ring shows twice, turning and crossing opposite ways on the two sides', () => {
+    for (const pairing of ['single', 'mirror', 'counter'] as const) {
+      const s = runTo(coarse({ pairing, swirl: 1.5 }), 2)
+      const r = readSwirl(s)
+      const cores = cutCores(s, r)
+      expect(cores).toHaveLength(2 * r.rings.length)
+      r.rings.forEach((ring, k) => {
+        const [left, right] = [cores[2 * k]!, cores[2 * k + 1]!]
+        expect(left.x).toBeCloseTo(-right.x, 12)
+        expect(left.spin).toBe(-right.spin)
+        expect(left.across).toBe(-right.across)
+        // turning and crossing together give the handedness: the sign of that ring's helicity
+        const h = pairing === 'single' ? r.helicity[2] : r.helicity[ring.z < 0 ? 0 : 1]
+        for (const c of [left, right]) expect(c.spin * c.across).toBe(Math.sign(h))
+      })
+    }
+    const plain = coarse({ pairing: 'single', swirl: 0 })
+    expect(cutCores(plain, readSwirl(plain)).map((c) => c.across)).toEqual([0, 0])
   })
 })

@@ -9,6 +9,7 @@ import {
   type SwirlState,
 } from '../../life/swirl'
 import { More, Section } from '../Golden/Sections'
+import { cutSenses, SwirlFlowCut } from './SwirlFlowCut'
 import { View3D, type Shape3D } from './View3D'
 
 const COLOR = ['#e6be79', '#6d8ff0'] as const
@@ -22,10 +23,15 @@ interface Run {
   end: number
   /** helicity at the start, for the share that is left */
   h0: [number, number, number]
+  /** the largest swirl speed at the start, for the colour scale of the cut */
+  u0: number
 }
 const newRun = (pairing: SwirlPairing, swirl: number): Run => {
   const s = newSwirl({ pairing, swirl })
-  return { s, end: END[pairing], h0: readSwirl(s).helicity }
+  let u0 = 1e-9
+  for (let j = 0; j <= s.NZ; j++)
+    for (let i = 1; i <= s.NR; i++) u0 = Math.max(u0, Math.abs(s.C[j * (s.NR + 1) + i]! / (i * s.dr)))
+  return { s, end: END[pairing], h0: readSwirl(s).helicity, u0 }
 }
 const finished = (run: Run) => run.s.t >= run.end - 1e-9
 
@@ -107,12 +113,17 @@ export function SwirlSection() {
           180°）にだけ置きました。旋回で、染料が軸のまわりを流れていきます。
         </>,
         <>
+          「軸を通る断面の流れ」は計算した流れそのものです。一つの輪が軸の左右に二回現れ、同じ側から見ると
+          <b>回る向きも、手前・奥も左右で反対</b>になります。二つの輪のときは芯が 4 つ見えます。
+        </>,
+        <>
           「真上から」は渦の線と染料を上から見た図です。巻き方の左右は、真上から見た向きでは分からず、線を芯に沿って追うと分かります。
         </>,
       ]}
       figure={
         <div>
           <View3D shapes={shapes} fitKey={`${pairing}-${swirl}`} label="旋回する渦の輪の渦の線と染料" />
+          <SwirlFlowCut s={s} reading={reading} u0={run.u0} />
           <div className="rings-cuts">
             <Plot s={s} lines={lines} view="cut" />
             <Plot s={s} lines={lines} view="top" />
@@ -178,6 +189,12 @@ export function SwirlSection() {
             <td className="mono" data-testid="swirl-dye">
               {deg(dyeTurn(s, 0))}
               {pair && ` / ${deg(dyeTurn(s, 1))}`}
+            </td>
+          </tr>
+          <tr>
+            <th>断面の芯（上から、左から）</th>
+            <td className="mono" data-testid="swirl-cut-senses">
+              {cutSenses(s, reading)}
             </td>
           </tr>
           <tr>

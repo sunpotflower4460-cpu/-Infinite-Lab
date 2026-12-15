@@ -1898,3 +1898,22 @@ input:not([type]) {
   border: 1px solid var(--line);
   border-radius: 6px;
 }
+
+.swirl-flowcut {
+  margin: 8px 0 0;
+}
+.swirl-flowcut figcaption {
+  font-size: 11px;
+  color: var(--muted);
+  margin-bottom: 2px;
+}
+.swirl-flowcut canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.swirl-flowcut p {
+  margin: 4px 0 0;
+}
