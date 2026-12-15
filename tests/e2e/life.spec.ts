@@ -140,3 +140,26 @@ test('3D torus: columns run in a worker, the total turning stays zero, the view 
     })
     .toBeGreaterThan(50)
 })
+
+test('torus yin-yang: the balance holds, the ☯ has its dots, and a small slip makes it beat', async ({
+  page,
+}) => {
+  await page.goto('/#life')
+  await page.locator('#room-balance').scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('yy-outer')).toHaveText('+4.0000π')
+  await expect(page.getByTestId('yy-inner')).toHaveText('−4.0000π')
+  const [centres, saddles] = (await page.getByTestId('yy-count').innerText())
+    .split('/')
+    .map((x) => parseInt(x))
+  expect(centres).toBeGreaterThan(0)
+  expect(centres).toBe(saddles)
+  await page.locator('#room-taiji').scrollIntoViewIfNeeded()
+  await expect(page.getByTestId('yy-grid').locator('.yy-hit')).toHaveCount(2)
+  await expect(page.getByTestId('taiji-seeds')).toHaveText('1 / 1・1 / 1')
+  await expect(page.getByTestId('taiji-state')).toHaveText('ずれる（鼓動）')
+  await expect
+    .poll(async () => parseFloat(await page.getByTestId('taiji-period').innerText()), { timeout: 30_000 })
+    .toBeCloseTo((2 * Math.PI) / Math.sqrt(1.08 ** 2 - 1), 1)
+  await page.locator('#room-taiji input[type="range"]').fill('0.6')
+  await expect(page.getByTestId('taiji-state')).toHaveText('ロック（コヒーレント）')
+})

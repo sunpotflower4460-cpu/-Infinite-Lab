@@ -4,6 +4,7 @@ import { DnaRingSection } from './DnaRingSection'
 import { HeartSection } from './HeartSection'
 import { PlaneSection } from './PlaneSection'
 import { BoxSection } from './BoxSection'
+import { BalanceSection, TaijiSection } from './YinYangSection'
 import { RingsSection } from './RingsSection'
 import { SupercoilSection } from './SupercoilSection'
 import { SwirlSection } from './SwirlSection'
@@ -57,6 +58,12 @@ export function LifeRoom() {
         <a href="#life" onClick={jump('box')}>
           7 3 次元のトーラスの中の渦
         </a>
+        <a href="#life" onClick={jump('balance')}>
+          8 トーラスの陰陽
+        </a>
+        <a href="#life" onClick={jump('taiji')}>
+          9 ☯ の条件・点・鼓動
+        </a>
       </nav>
       <main className="room-body">
         <div className="room-intro">
@@ -73,6 +80,8 @@ export function LifeRoom() {
         <SwirlSection />
         <PlaneSection />
         <BoxSection />
+        <BalanceSection />
+        <TaijiSection />
       </main>
     </div>
   )

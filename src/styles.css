@@ -1958,3 +1958,71 @@ input:not([type]) {
   max-width: 480px;
   display: block;
 }
+
+.yy-three,
+.yy-dots,
+.yy-beat {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.yy-three figure,
+.yy-dots figure,
+.yy-beat figure,
+.yy-grid figure {
+  margin: 0;
+}
+.yy-three figcaption,
+.yy-dots figcaption,
+.yy-beat figcaption,
+.yy-grid figcaption {
+  font-size: 12px;
+  color: var(--muted, #8892a3);
+  margin-top: 4px;
+  text-align: center;
+}
+.yy-three canvas,
+.yy-dots canvas,
+.yy-beat canvas,
+.yy-grid canvas {
+  display: block;
+  border-radius: 6px;
+  background: #000;
+}
+.yy-plot svg {
+  width: 300px;
+  height: 200px;
+  display: block;
+}
+.yy-grid {
+  display: grid;
+  grid-template-columns: 64px repeat(4, minmax(0, 120px));
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 14px;
+  max-width: 100%;
+}
+.yy-grid canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.yy-grid-h {
+  font-size: 12px;
+  color: #c8d2e0;
+  text-align: center;
+}
+.yy-grid-l {
+  font-size: 12px;
+  color: #c8d2e0;
+  line-height: 1.4;
+}
+.yy-hit canvas {
+  outline: 2px solid #e6be79;
+}
+@media (max-width: 640px) {
+  .yy-grid {
+    grid-template-columns: 48px repeat(4, minmax(0, 1fr));
+  }
+}
