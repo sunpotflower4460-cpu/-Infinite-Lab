@@ -22,7 +22,7 @@ export function ResultSection() {
   return (
     <Section
       id="tori-result"
-      n={3}
+      n={5}
       title="どこまでできて、どこがまだか"
       gist={
         <>

@@ -53,7 +53,7 @@ export function LiveSection() {
   return (
     <Section
       id="tori-live"
-      n={1}
+      n={3}
       title="風を吹かせて、輪を生かしてみる（その場で計算）"
       gist={
         <>

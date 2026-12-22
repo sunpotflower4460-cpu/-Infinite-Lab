@@ -31,7 +31,7 @@ export function DivideSection() {
   return (
     <Section
       id="tori-divide"
-      n={2}
+      n={4}
       title="一つの輪が、二つに分かれる瞬間（本番の計算の記録）"
       gist={
         <>

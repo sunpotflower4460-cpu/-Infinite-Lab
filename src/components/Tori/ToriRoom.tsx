@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { closeToriRoom } from '../../tori/room'
 import { DivideSection } from './DivideSection'
+import { DropSection } from './DropSection'
 import { LiveSection } from './LiveSection'
 import { ResultSection } from './ResultSection'
 
@@ -30,6 +31,7 @@ export function ToriRoom() {
         </button>
       </header>
       <main className="room-body">
+        <DropSection />
         <LiveSection />
         <DivideSection />
         <ResultSection />

@@ -7,11 +7,14 @@ test('small-torus room: opens, computes live, shows the division and the registe
   await page.goto('/#lab')
   await page.getByRole('button', { name: '小さなトーラスの部屋' }).click()
   await expect(page.getByTestId('tori-room')).toBeVisible()
+  // the drop starts as one ball without a hole; what it becomes is computed, not asserted here
+  await expect(page.getByTestId('drop-pieces')).toHaveText('1')
+  await expect(page.getByTestId('drop-holes')).toHaveText('0')
   await expect
     .poll(async () => Number(await page.getByTestId('tori-time').innerText()), { timeout: 60_000 })
     .toBeGreaterThan(20)
-  await page.getByRole('button', { name: '風を止める' }).click()
-  await expect(page.getByRole('button', { name: '風を吹かせる' })).toBeVisible()
+  await page.getByRole('button', { name: '風を止める', exact: true }).click()
+  await expect(page.getByRole('button', { name: '風を吹かせる', exact: true })).toBeVisible()
   const slider = page.locator('#room-tori-divide input[type=range]')
   await slider.fill('0')
   await expect(page.getByTestId('divide-count')).toHaveText('1')
