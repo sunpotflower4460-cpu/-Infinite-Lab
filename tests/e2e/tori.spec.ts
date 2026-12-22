@@ -15,6 +15,7 @@ test('small-torus room: opens, computes live, shows the division and the registe
     .toBeGreaterThan(20)
   await page.getByRole('button', { name: '風を止める', exact: true }).click()
   await expect(page.getByRole('button', { name: '風を吹かせる', exact: true })).toBeVisible()
+  await expect(page.getByTestId('drop-torus-wind')).toHaveText('8 / 8')
   const slider = page.locator('#room-tori-divide input[type=range]')
   await slider.fill('0')
   await expect(page.getByTestId('divide-count')).toHaveText('1')
