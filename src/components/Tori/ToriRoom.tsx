@@ -1,6 +1,8 @@
 import { useEffect } from 'react'
 import { closeToriRoom } from '../../tori/room'
+import { DivideSection } from './DivideSection'
 import { LiveSection } from './LiveSection'
+import { ResultSection } from './ResultSection'
 
 /**
  * The "小さなトーラス" room: vortex rings fed by a wind. No rule says "ring", "divide" or
@@ -29,6 +31,8 @@ export function ToriRoom() {
       </header>
       <main className="room-body">
         <LiveSection />
+        <DivideSection />
+        <ResultSection />
       </main>
     </div>
   )

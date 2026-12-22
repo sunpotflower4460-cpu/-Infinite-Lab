@@ -1,0 +1,24 @@
+import { expect, test } from '@playwright/test'
+
+test('small-torus room: opens, computes live, shows the division and the registered results', async ({
+  page,
+}) => {
+  test.setTimeout(90_000)
+  await page.goto('/#lab')
+  await page.getByRole('button', { name: '小さなトーラスの部屋' }).click()
+  await expect(page.getByTestId('tori-room')).toBeVisible()
+  await expect
+    .poll(async () => Number(await page.getByTestId('tori-time').innerText()), { timeout: 60_000 })
+    .toBeGreaterThan(20)
+  await page.getByRole('button', { name: '風を止める' }).click()
+  await expect(page.getByRole('button', { name: '風を吹かせる' })).toBeVisible()
+  const slider = page.locator('#room-tori-divide input[type=range]')
+  await slider.fill('0')
+  await expect(page.getByTestId('divide-count')).toHaveText('1')
+  await slider.fill('9')
+  await expect(page.getByTestId('divide-count')).toHaveText('2')
+  await expect(page.getByTestId('alive-wind')).toHaveText('8 / 8')
+  await expect(page.getByTestId('alive-straight')).toHaveText('0 / 6')
+  await page.keyboard.press('Escape')
+  await expect(page.getByTestId('tori-room')).toBeHidden()
+})
